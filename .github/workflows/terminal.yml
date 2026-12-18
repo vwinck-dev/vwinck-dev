@@ -43,6 +43,9 @@ jobs:
       - name: Render the banner
         run: python3 scripts/build_logo.py --out-dir out
 
+      - name: Render the technology grid
+        run: python3 scripts/build_stack.py --out-dir out
+
       - name: Render the terminal
         run: python3 scripts/build_terminal.py --source terminal.txt --out-dir out
 

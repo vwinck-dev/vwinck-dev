@@ -34,5 +34,6 @@ if staged | grep -qE '^(terminal\.txt|scripts/|assets/)'; then
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
   python3 scripts/build_logo.py --out-dir "$tmp" >/dev/null
+  python3 scripts/build_stack.py --out-dir "$tmp" >/dev/null
   python3 scripts/build_terminal.py --source terminal.txt --out-dir "$tmp" >/dev/null
 fi
