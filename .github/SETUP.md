@@ -1,7 +1,7 @@
 # Setup
 
 The README is one column of images, all served from the `actions_branch`
-branch: the animated vwinck-dev banner, two stats cards side by side, and the
+branch: the animated vwinck-dev banner, two stats cards side by side, the technology grid and the
 animated terminal. Every image follows the brand manual (colours, Geist Mono,
 the light-background rule) through the shared `scripts/brand/` package.
 
@@ -9,19 +9,17 @@ The four stats card files (two cards, two themes each) are produced by [`.github
 which runs daily at 05:00 UTC and can be triggered by hand from the Actions
 tab.
 
-## Required secret
+## Statistics access
 
-| secret | value |
-| --- | --- |
-| `ACCESS_TOKEN` | A classic personal access token with the `read:user` and `repo` scopes. |
+When the personal `ACCESS_TOKEN` is absent or rejected with HTTP 401, the
+workflow uses its own token to query the repository owner's public profile.
+Public mode counts public repositories and shows followers, following and
+language counts in place of contributions, traffic and line counts.
+For private statistics, configure the owner's personal token with access to
+the intended repositories. Only aggregate results appear on the profile.
 
-Without it the workflow stops at `A personal access token is required to
-proceed!`, `actions_branch` is never created, and the images in the README
-render broken.
-
-> The `GITHUB_TOKEN` that Actions injects automatically is **not** enough: it
-> cannot read statistics for private repositories or for repositories owned by
-> other people that you contributed to.
+A failed query, a missing account, zero repositories or an empty language
+chart stops publication and preserves the previous images.
 
 ## Optional secrets
 
@@ -36,8 +34,7 @@ render broken.
 GitHub does not tell an embedded SVG which theme the reader is using, so the
 theme has to be picked when the file is served. The README relies on the
 `#gh-dark-mode-only` and `#gh-light-mode-only` fragments, which means each card
-needs two separate files. The workflow therefore runs the generator twice,
-dressing a fresh copy of its templates in each theme first with
+needs two separate files. The workflow styles two copies of one validated snapshot with
 [`scripts/restyle_stats.py`](../scripts/restyle_stats.py). That script appends
 a brand stylesheet after the template's own instead of rewriting upstream's
 colours, so the cascade keeps working whatever upstream changes, and it widens
@@ -86,6 +83,17 @@ pip install fonttools brotli
 python3 scripts/subset_fonts.py path/to/geist-font/GeistMono/ttf
 ```
 
+## Technology grid
+
+Edit `ROWS` and `PRACTICES` in `scripts/build_stack.py` and the matching paths in
+`assets/icons/paths.json`. The SVG paths come from
+[Simple Icons 16.41.0](https://github.com/simple-icons/simple-icons/tree/16.41.0)
+under [CC0](../assets/icons/LICENSE.md). Brand marks belong to their owners.
+The six rows mirror the trans flag, with two white rows in the middle.
+The dark theme colors the icons and the light theme tints each row.
+The grid embeds the paths directly so GitHub can display it without external requests.
+Keep the README alt text and the detailed stack in `terminal.txt` in sync.
+
 ## The animated terminal
 
 `terminal.txt` is the single source of truth for the shell session at the top
@@ -120,6 +128,7 @@ Both work without Docker too -- the generators are stdlib-only:
 ```
 python3 -m unittest discover -s scripts/tests -t scripts
 python3 scripts/build_logo.py --out-dir out
+python3 scripts/build_stack.py --out-dir out
 python3 scripts/build_terminal.py --source terminal.txt --out-dir out
 ```
 

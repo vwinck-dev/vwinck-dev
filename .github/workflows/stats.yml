@@ -34,7 +34,9 @@ jobs:
 
       - name: Fetch the stats generator
         run: |
-          git clone --depth 1 https://github.com/rahul-jha98/github-stats-transparent.git generator
+          git init -q generator
+          git -C generator fetch --depth 1 https://github.com/rahul-jha98/github-stats-transparent.git 3aac0c44907ce16d3dcaedf04795e470645eabaa
+          git -C generator checkout --detach FETCH_HEAD
 
       - uses: actions/setup-python@v6
         with:
@@ -43,38 +45,27 @@ jobs:
       - name: Install requirements
         run: python3 -m pip install -r generator/requirements.txt
 
-      # The generator writes a single card. GitHub can serve a different image
-      # per theme via #gh-dark-mode-only / #gh-light-mode-only, so we run it
-      # twice, dressing a fresh copy of its templates in the brand palette for
-      # each theme. restyle_stats.py is stdlib-only, like the other generators.
-      - name: Generate images
+      - name: Collect and validate profile statistics
+        working-directory: generator
         env:
+          PYTHONPATH: .
+          GITHUB_TOKEN: ${{ github.token }}
           ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
           EXCLUDED: ${{ secrets.EXCLUDED }}
           EXCLUDED_LANGS: ${{ secrets.EXCLUDED_LANGS }}
           COUNT_STATS_FROM_FORKS: ${{ secrets.COUNT_STATS_FROM_FORKS }}
+        run: python3 ../scripts/build_stats.py
+
+      - name: Style both themes from the same snapshot
         run: |
           set -euo pipefail
-          cd generator
-          cp -r templates templates.orig
-          mkdir -p ../out
-
-          # Restyling edits the templates in place, so each theme starts over
-          # from the pristine copy.
-          fresh() { rm -rf templates && cp -r templates.orig templates; }
-          cards="templates/overview.svg templates/languages.svg"
-
-          fresh
-          python3 ../scripts/restyle_stats.py --theme dark $cards
-          python3 generate_images.py
-          cp generated/overview.svg  ../out/overviewDarkMode.svg
-          cp generated/languages.svg ../out/languagesDarkMode.svg
-
-          fresh
-          python3 ../scripts/restyle_stats.py --theme light $cards
-          python3 generate_images.py
-          cp generated/overview.svg  ../out/overviewLightMode.svg
-          cp generated/languages.svg ../out/languagesLightMode.svg
+          mkdir -p out
+          for card in overview languages; do
+            cp "generator/generated/$card.svg" "out/${card}DarkMode.svg"
+            cp "generator/generated/$card.svg" "out/${card}LightMode.svg"
+          done
+          python3 scripts/restyle_stats.py --theme dark out/*DarkMode.svg
+          python3 scripts/restyle_stats.py --theme light out/*LightMode.svg
 
       - name: Publish to actions_branch
         run: |

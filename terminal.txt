@@ -1,6 +1,6 @@
 $ whoami
 
-  V. Winck — fullstack devsecops, Brazil
+  Valentine Winck — fullstack devsecops, Brazil
   PHP · Laravel · clean architecture · software engineering undergrad
 
 $ cat ~/now
@@ -33,14 +33,29 @@ $ composer global show | grep -E 'boardflow|vwinck'
 
 $ cat ~/stack
 
-  languages   php (5.x–8.x) · javascript · python · c/c++
-  backend     laravel 9–12 · rest apis · queues (horizon) · sanctum
-  frontend    vue · inertia · tailwind · vite · blade
-  data        mysql/mariadb · redis · sqlite
-  security    threat modeling · secure code review ·
-              dependency scanning · owasp top 10
+  languages   php (5.x–8.x) · javascript · typescript · python · java · c/c++ · bash
+  backend     laravel 9–13 · filament · livewire · horizon · sanctum · reverb
+              node.js · nestjs · express · socket.io · discord.js · flask
+  frontend    vue · react · inertia · blade · tailwind · bootstrap · sass · vite
+  data        postgresql · mysql/mariadb · sqlite · redis · meilisearch
+              kysely · sequelize · zod
+  security    threat modeling · secure code review · dependency scanning
+              owasp top 10 · openid connect
   quality     pest · phpunit · phpstan/larastan · pint · rector · tdd
-  devops      docker · github actions · gitlab ci · okd/openshift
+              vitest · testing library · supertest · testcontainers
+  devops      docker · kubernetes · okd/openshift · argo cd · nginx
+              github actions · gitlab ci · prometheus · grafana · qemu
+  tools       git · composer · npm · pnpm · linux · esp32
+
+$ cat ~/workflow
+
+  planning    jira · requirements · sprint planning · acceptance criteria
+  design      clean architecture · uml · api design · data modeling
+  delivery    iterative development · tdd · code review · gitops
+  docs        markdown · mermaid · wiki.js · decision records · runbooks
+  testing     unit · integration · end-to-end · regression · playwright
+  pentesting  kali linux · nmap · wireshark · web security testing
+  operations  monitoring · troubleshooting · capacity planning · rollback
 
 $ git log --author="V. Winck" --oneline
 
@@ -63,6 +78,6 @@ $ cat ~/.contact
 
   packagist   packagist.org/users/vwinck-dev
   discord     @vwinckdev
-  email       vwincknascimento@gmail.com
+  email       ceo@vwinck.dev
 
 $ exit
